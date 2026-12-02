@@ -122,6 +122,19 @@
   [analysis-id]
   (:body (client/post (app-exposer-url ["vice" "admin" "analyses" analysis-id "exit"] {} :no-user true) {:as :json})))
 
+(defn admin-suspend
+  "Suspends the analysis, checkpointing it so it stops using compute. Only analyses on an operator that
+   supports suspension can be suspended."
+  [analysis-id]
+  (:body (client/post (app-exposer-url ["vice" "admin" "analyses" analysis-id "suspend"] {} :no-user true)
+                      {:as :json})))
+
+(defn admin-resume
+  "Resumes a suspended analysis."
+  [analysis-id]
+  (:body (client/post (app-exposer-url ["vice" "admin" "analyses" analysis-id "resume"] {} :no-user true)
+                      {:as :json})))
+
 (defn admin-save-output-files
   "Tells the vice-transfer-files tool to transfer outputs without terminating the analysis"
   [analysis-id]

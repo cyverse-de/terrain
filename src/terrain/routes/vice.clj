@@ -58,6 +58,17 @@
            :description "Terminates the analysis without uploading files to the data store"
            (ok (vice/admin-exit analysis-id)))
 
+         (POST "/suspend" []
+           :summary "Suspend the analysis"
+           :description (str "Checkpoints the analysis and frees its compute. The analysis stays Running and can be "
+                             "resumed. Fails with 501 when the analysis's operator can't suspend analyses")
+           (ok (vice/admin-suspend analysis-id)))
+
+         (POST "/resume" []
+           :summary "Resume the analysis"
+           :description "Restores a suspended analysis from its checkpoint"
+           (ok (vice/admin-resume analysis-id)))
+
          (POST "/save-output-files" []
            :summary "Upload files without exiting"
            :description "Uploads output files for the analysis to the data store without terminating the analysis"
@@ -161,7 +172,21 @@
          (POST "/exit" []
            :summary "Exit without saving"
            :description "Terminates the analysis without uploading files to the data store, after verifying that the user can write to the analysis"
-           (ok (vice-services/exit analysis-id)))))
+           (ok (vice-services/exit analysis-id)))
+
+         (POST "/suspend" []
+           :summary "Suspend the analysis"
+           :description (str "Checkpoints the analysis and frees its compute, after verifying that the user can write "
+                             "to the analysis. The analysis stays Running and can be resumed. Fails with 501 when the "
+                             "analysis's operator can't suspend analyses")
+           (ok (vice-services/suspend analysis-id)))
+
+         (POST "/resume" []
+           :summary "Resume the analysis"
+           :description (str "Restores a suspended analysis from its checkpoint, after verifying that the user can "
+                             "write to the analysis. Fails with 409 when the analysis has reached its time limit; "
+                             "extending the time limit resumes it instead")
+           (ok (vice-services/resume analysis-id)))))
 
      (context "/:host" []
        :path-params [host :- vice-schema/Host]

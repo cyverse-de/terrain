@@ -42,6 +42,18 @@
   (validate-write-access analysis-id)
   (app-exposer/admin-exit analysis-id))
 
+(defn suspend
+  "Suspends the analysis, freeing its compute until it is resumed."
+  [analysis-id]
+  (validate-write-access analysis-id)
+  (app-exposer/admin-suspend analysis-id))
+
+(defn resume
+  "Resumes a suspended analysis."
+  [analysis-id]
+  (validate-write-access analysis-id)
+  (app-exposer/admin-resume analysis-id))
+
 (defn external-id
   "Returns the external ID associated with the analysis."
   [analysis-id]

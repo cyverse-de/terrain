@@ -38,10 +38,10 @@
                :permission_level level}]
              [])})}})
 
-(defn- exit-route
-  [exited]
-  {(app-exposer-url "vice" "admin" "analyses" analysis-id "exit")
-   {:post (fn [_req] (reset! exited true) {:status 200 :headers {} :body ""})}})
+(defn- action-route
+  [action called]
+  {(app-exposer-url "vice" "admin" "analyses" analysis-id action)
+   {:post (fn [_req] (reset! called true) {:status 200 :headers {} :body ""})}})
 
 (defn- async-data-route
   [body]
@@ -49,23 +49,24 @@
     :query-params {:external-id "ext-1" :user "ipcdev"}}
    {:get (test-fixtures/json-response body)}})
 
-(deftest exit-permission-enforcement
-  (doseq [{:keys [desc level allowed?]}
-          [{:desc "an own-level permission allows exit"              :level "own"   :allowed? true}
-           {:desc "a write-level permission allows exit"             :level "write" :allowed? true}
+(deftest write-action-permission-enforcement
+  (doseq [[action f] [["exit" vice/exit] ["suspend" vice/suspend] ["resume" vice/resume]]
+          {:keys [desc level allowed?]}
+          [{:desc "an own-level permission is enough"                :level "own"   :allowed? true}
+           {:desc "a write-level permission is enough"               :level "write" :allowed? true}
            {:desc "a read-level permission is not enough"            :level "read"  :allowed? false}
            {:desc "an admin-level permission is not enough"          :level "admin" :allowed? false}
            {:desc "an analysis the user cannot see reads as missing" :level nil     :allowed? false}]]
-    (testing desc
-      (let [exited (atom false)]
+    (testing (str action ": " desc)
+      (let [called (atom false)]
         (with-fake-routes-in-isolation
           (merge (permissions-route level)
-                 (exit-route exited))
+                 (action-route action called))
           (if allowed?
-            (do (vice/exit analysis-id)
-                (is @exited))
-            (do (is (thrown? ExceptionInfo (vice/exit analysis-id)))
-                (is (not @exited)))))))))
+            (do (f analysis-id)
+                (is @called))
+            (do (is (thrown? ExceptionInfo (f analysis-id)))
+                (is (not @called)))))))))
 
 (deftest external-id-reshapes-key
   (with-fake-routes-in-isolation
