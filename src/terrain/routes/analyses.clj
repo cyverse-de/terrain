@@ -23,6 +23,7 @@
             [terrain.auth.user-attributes :as user]
             [terrain.clients.analyses :as analyses]
             [terrain.clients.app-exposer :as app-exposer]
+            [terrain.routes.schemas.vice :as vice-schema]
             [terrain.clients.apps.raw :as apps]
             [terrain.util :refer [optional-routes]]
             [terrain.util.config :as config])
@@ -149,15 +150,17 @@
          (ok (app-exposer/get-pod-logs analysis-id params)))
 
        (GET "/time-limit" []
-         :return schema/AnalysisTimeLimit
+         :return (merge schema/AnalysisTimeLimit vice-schema/TimeLimitPause)
          :summary "Get the time limit for an analysis."
          :description "Get the time limit for an analysis. Returns seconds
              since the epoch for the time limit as a string or returns the
-             string null if the time limit has not been set."
+             string null if the time limit has not been set. While the analysis
+             is suspended with time left, paused is true and remaining_seconds
+             holds the time left."
          (ok (app-exposer/get-time-limit analysis-id)))
 
        (POST "/time-limit" []
-         :return schema/AnalysisTimeLimit
+         :return (merge schema/AnalysisTimeLimit vice-schema/TimeLimitPause)
          :summary "Extend the time limit for an analysis."
          :description "Adds three days to the time limit for an analysis.
               Returns seconds since the epoch for the time limit as a string.

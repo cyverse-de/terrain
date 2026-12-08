@@ -17,8 +17,16 @@
 (defschema TimeLimitQueryParams
   {:user (describe NonBlankString "The username for the user that started the analysis, not the logged in user")})
 
+(defschema TimeLimitPause
+  {(optional-key :paused)            (describe Boolean
+                                               (str "True while the analysis is suspended with time left on its "
+                                                    "limit. The scheduled end date moves out by the time spent "
+                                                    "suspended when it resumes"))
+   (optional-key :remaining_seconds) (describe Long "The time left on a paused time limit, in seconds")})
+
 (defschema TimeLimit
-  {:time_limit (describe (maybe String) "The scheduled end date as seconds since the epoch")})
+  (merge {:time_limit (describe (maybe String) "The scheduled end date as seconds since the epoch")}
+         TimeLimitPause))
 
 (defschema ExternalIDResponse
   {:externalID (describe ExternalID "The single external ID associated with the VICE analysis")})
@@ -47,7 +55,11 @@
     :port    (describe Long "The port number the pods in the deployment are listening on")
     :user    (describe Long "The user ID of the analysis process")
     :group   (describe Long "The group ID of the analysis process")
-    :command (describe [String] "The command used to start the analysis")}))
+    :command (describe (maybe [String]) "The command used to start the analysis")
+    (optional-key :state)
+    (describe String "The analysis's state on an operator that reports one, such as running or suspended")
+    (optional-key :suspendedAt)
+    (describe String "When the analysis was last suspended, on an operator that can suspend analyses")}))
 
 (defschema ContainerStateWaiting
   {(optional-key :reason)  (describe (maybe String) "The reason the container is in the waiting state")

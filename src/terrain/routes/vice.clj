@@ -60,8 +60,8 @@
 
          (POST "/suspend" []
            :summary "Suspend the analysis"
-           :description (str "Checkpoints the analysis and frees its compute. The analysis stays Running and can be "
-                             "resumed. Fails with 501 when the analysis's operator can't suspend analyses")
+           :description (str "Checkpoints the analysis and frees its compute. The analysis becomes Suspended and can "
+                             "be resumed. Fails with 501 when the analysis's operator can't suspend analyses")
            (ok (vice/admin-suspend analysis-id)))
 
          (POST "/resume" []
@@ -177,8 +177,8 @@
          (POST "/suspend" []
            :summary "Suspend the analysis"
            :description (str "Checkpoints the analysis and frees its compute, after verifying that the user can write "
-                             "to the analysis. The analysis stays Running and can be resumed. Fails with 501 when the "
-                             "analysis's operator can't suspend analyses")
+                             "to the analysis. The analysis becomes Suspended and can be resumed. Fails with 501 when "
+                             "the analysis's operator can't suspend analyses")
            (ok (vice-services/suspend analysis-id)))
 
          (POST "/resume" []
