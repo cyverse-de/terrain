@@ -4,7 +4,7 @@
             [schema.core :as s]
             [terrain.routes.schemas.vice :as vice-schema]))
 
-(def ^:private deployment
+(def ^:private listing
   {:name              "a1b2c3"
    :namespace         "vice-apps"
    :analysisName      "agent"
@@ -13,12 +13,32 @@
    :externalID        (parse-uuid "b1a9d919-08e6-48d7-b828-c38b301cf7ca")
    :userID            (parse-uuid "a123ebc5-1e96-4c16-85b3-8d080b58e14f")
    :username          "agenttester"
-   :creationTimestamp "2026-12-08T10:00:00Z"
-   :image             "harbor.cyverse.org/vice/jupyter/scipy:latest"
-   :port              8888
-   :user              1000
-   :group             100
-   :command           ["start-notebook.sh"]})
+   :creationTimestamp "2026-12-08T10:00:00Z"})
+
+(def ^:private deployment
+  (assoc listing
+         :image   "harbor.cyverse.org/vice/jupyter/scipy:latest"
+         :port    8888
+         :user    1000
+         :group   100
+         :command ["start-notebook.sh"]))
+
+(def ^:private container-status
+  {:name         "analysis"
+   :ready        true
+   :restartCount 0
+   :state        {:running {:startedAt "2026-12-08T10:00:05Z"}}
+   :lastState    {}
+   :image        "harbor.cyverse.org/vice/jupyter/scipy:latest"
+   :imageID      "harbor.cyverse.org/vice/jupyter/scipy@sha256:0123"})
+
+(def ^:private pod
+  (assoc listing
+         :phase                 "Running"
+         :message               ""
+         :reason                ""
+         :containerStatuses     [container-status]
+         :initContainerStatuses []))
 
 (deftest test-deployment-schema
   (doseq [[desc listing valid?]
@@ -30,6 +50,14 @@
            ["a listing with an unknown field"      (assoc deployment :bogus true)                       false]]]
     (testing desc
       (is (= valid? (nil? (s/check vice-schema/Deployment listing)))))))
+
+(deftest test-pod-schema
+  (doseq [[desc listing valid?]
+          [["a vice-operator listing"         pod                                                       true]
+           ["a synthesized substrate listing" (assoc pod :containerStatuses nil :initContainerStatuses nil) true]
+           ["a listing without a phase"       (dissoc pod :phase)                                       false]]]
+    (testing desc
+      (is (= valid? (nil? (s/check vice-schema/Pod listing)))))))
 
 (deftest test-time-limit-schemas
   (let [user-schema (merge analyses-schema/AnalysisTimeLimit vice-schema/TimeLimitPause)]
